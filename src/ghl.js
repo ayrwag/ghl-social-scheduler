@@ -28,7 +28,7 @@ async function request(config, method, path, body) {
 }
 
 export async function listAccounts(config) {
-  const data = await request(config, 'GET', `/social-media-posting/oauth/${config.locationId}/accounts`);
+  const data = await request(config, 'GET', `/social-media-posting/${config.locationId}/accounts`);
   return data?.results?.accounts ?? data?.accounts ?? [];
 }
 
