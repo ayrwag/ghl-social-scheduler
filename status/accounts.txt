@@ -1,1 +1,4 @@
-GHL GET /social-media-posting/oauth/7whbgmCOezBD7edxjY6V/accounts failed (404): {"message":"Cannot GET /social-media-posting/oauth/7whbgmCOezBD7edxjY6V/accounts","error":"Not Found","statusCode":404}
+instagram  6b0d0c4daefb7f28aeb7f327_7whbgmCOezBD7edxjY6V_17841403270782860  ayrtonseri
+threads    6b12477934c61a4bc61bb699_7whbgmCOezBD7edxjY6V_28858922217119133_profile  ayrtonseri
+linkedin   6b0d0c2870b7e36c021dfd18_7whbgmCOezBD7edxjY6V_oTG_WzTCAv_profile  Ayrton Seri
+youtube    6b121636ee4f26b8e7c3895f_7whbgmCOezBD7edxjY6V_UC6qNn5U_wyQtF4523ZBt0VQ_profile  Ayrton Seri
