@@ -1,0 +1,12 @@
+{
+  "name": "ghl-x-scheduler",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Schedules social posts (Threads, X and more) through GoHighLevel Social Planner",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "accounts": "node src/schedule.js accounts",
+    "post": "node src/schedule.js post"
+  }
+}

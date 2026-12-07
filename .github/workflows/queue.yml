@@ -1,0 +1,63 @@
+# Posts every new file pushed into queue/ through GHL Social Planner,
+# then moves it to sent/ (or failed/) with a log next to it.
+# Pushing queue/accounts.request instead writes the connected accounts to status/accounts.txt.
+
+name: Post queue
+
+on:
+  push:
+    branches: [main]
+    paths: ['queue/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post-queue
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    env:
+      GHL_TOKEN: ${{ secrets.GHL_TOKEN }}
+      GHL_LOCATION_ID: ${{ secrets.GHL_LOCATION_ID }}
+      GHL_USER_ID: ${{ secrets.GHL_USER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Process queue
+        run: |
+          mkdir -p sent failed status
+          shopt -s nullglob
+
+          if [ -f queue/accounts.request ]; then
+            node src/schedule.js accounts > status/accounts.txt 2>&1 || true
+            git rm -q queue/accounts.request
+            git add status/accounts.txt
+          fi
+
+          for file in queue/*.json; do
+            name=$(basename "$file" .json)
+            if node src/schedule.js post "$file" > "$name.log" 2>&1; then dest=sent; else dest=failed; fi
+            git mv "$file" "$dest/$name.json"
+            mv "$name.log" "$dest/$name.log"
+            git add "$dest/$name.log"
+            echo "$file -> $dest"
+            cat "$dest/$name.log"
+          done
+
+      - name: Save results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Post queue results"
+            git push
+          fi

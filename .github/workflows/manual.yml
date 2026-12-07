@@ -1,0 +1,56 @@
+# Run by hand from the Actions tab: list accounts, or post a file already in the repo.
+
+name: Manual run
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: 'accounts or post'
+        required: true
+        default: 'accounts'
+        type: choice
+        options: [accounts, post]
+      file:
+        description: 'Post file, e.g. posts/example.json (for post)'
+        required: false
+      platform:
+        description: 'threads, x, instagram... (blank = what the file says, else threads)'
+        required: false
+      at:
+        description: 'ISO time or now (blank = what the file says, else now)'
+        required: false
+      dry_run:
+        description: 'Only show what would be sent'
+        type: boolean
+        default: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      GHL_TOKEN: ${{ secrets.GHL_TOKEN }}
+      GHL_LOCATION_ID: ${{ secrets.GHL_LOCATION_ID }}
+      GHL_USER_ID: ${{ secrets.GHL_USER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run
+        env:
+          COMMAND: ${{ inputs.command }}
+          FILE: ${{ inputs.file }}
+          PLATFORM: ${{ inputs.platform }}
+          AT: ${{ inputs.at }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$COMMAND" = "accounts" ]; then
+            node src/schedule.js accounts
+          else
+            args=(post "$FILE")
+            [ -n "$PLATFORM" ] && args+=(--platform "$PLATFORM")
+            [ -n "$AT" ] && args+=(--at "$AT")
+            [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+            node src/schedule.js "${args[@]}"
+          fi
